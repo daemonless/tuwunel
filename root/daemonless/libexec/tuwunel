@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+
+# Tuwunel lets TUWUNEL_* environment variables override values from the
+# config file (they win over file sources), so user-provided variables are
+# passed through untouched and no defaults are set here.
+exec /usr/local/bin/tuwunel -c "${TUWUNEL_CONFIG:-/config/tuwunel.toml}"
