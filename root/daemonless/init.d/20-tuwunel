@@ -1,0 +1,27 @@
+#!/bin/sh
+set -eu
+
+CONFIG_FILE="${TUWUNEL_CONFIG:-/config/tuwunel.toml}"
+DATA_DIR="${TUWUNEL_DATABASE_PATH:-/data}"
+SERVER_NAME="${TUWUNEL_SERVER_NAME:-localhost}"
+
+mkdir -p "$(dirname "$CONFIG_FILE")" "$DATA_DIR"
+
+if [ ! -f "$CONFIG_FILE" ]; then
+    if [ -z "${TUWUNEL_SERVER_NAME:-}" ]; then
+        echo "20-tuwunel: WARNING: TUWUNEL_SERVER_NAME is not set; defaulting to localhost (changing it later requires wiping ${DATA_DIR})." >&2
+    fi
+    # Bare keys without a [global] header: tuwunel refuses files that
+    # mix bare keys with a [global] header.
+    cat >"$CONFIG_FILE" <<EOF
+server_name = "${SERVER_NAME}"
+database_path = "${DATA_DIR}"
+address = "${TUWUNEL_ADDRESS:-0.0.0.0}"
+port = ${TUWUNEL_PORT:-[8008]}
+allow_registration = ${TUWUNEL_ALLOW_REGISTRATION:-false}
+EOF
+fi
+
+if [ "$(id -u)" = "0" ]; then
+    chown -R bsd:bsd /config "$DATA_DIR"
+fi
