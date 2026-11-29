@@ -1,7 +1,11 @@
 #!/bin/sh
 set -eu
 
-# Tuwunel lets TUWUNEL_* environment variables override values from the
-# config file (they win over file sources), so user-provided variables are
-# passed through untouched and no defaults are set here.
+# Tuwunel treats empty TUWUNEL_* env vars (e.g. TUWUNEL_SERVER_NAME= from
+# compose.yaml) as overrides over the config file; unset empty ones so
+# /config/tuwunel.toml values apply.
+for var in $(env | sed -n 's/^\(TUWUNEL_[A-Za-z0-9_]*\)=$/\1/p'); do
+    unset "$var"
+done
+
 exec /usr/local/bin/tuwunel -c "${TUWUNEL_CONFIG:-/config/tuwunel.toml}"
