@@ -67,7 +67,7 @@ ENV HEALTHCHECK_URL="${HEALTHCHECK_ENDPOINT}"
 
 LABEL org.opencontainers.image.title="Tuwunel" \
     org.opencontainers.image.description="High-performance Matrix homeserver written in Rust with embedded RocksDB storage, built from upstream source for FreeBSD." \
-    org.opencontainers.image.source="https://github.com/daemonless/daemonless-tuwunel" \
+    org.opencontainers.image.source="https://github.com/daemonless/tuwunel" \
     org.opencontainers.image.url="" \
     org.opencontainers.image.documentation="https://matrix-construct.github.io/tuwunel/" \
     org.opencontainers.image.licenses="Apache-2.0" \

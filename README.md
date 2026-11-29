@@ -5,16 +5,16 @@ Source: dbuild templates
 
 # Tuwunel
 
-[![Build Status](https://img.shields.io/github/actions/workflow/status/daemonless/daemonless-tuwunel/build.yaml?style=flat-square&label=Build&color=green)](https://github.com/daemonless/daemonless-tuwunel/actions)
-[![Last Commit](https://img.shields.io/github/last-commit/daemonless/daemonless-tuwunel?style=flat-square&label=Last+Commit&color=blue)](https://github.com/daemonless/daemonless-tuwunel/commits)
-[![OCI Pulls](https://img.shields.io/docker/pulls/daemonless/daemonless-tuwunel?style=flat-square&label=OCI+Pulls&color=blue)](https://hub.docker.com/r/daemonless/daemonless-tuwunel)
+[![Build Status](https://img.shields.io/github/actions/workflow/status/daemonless/tuwunel/build.yaml?style=flat-square&label=Build&color=green)](https://github.com/daemonless/tuwunel/actions)
+[![Last Commit](https://img.shields.io/github/last-commit/daemonless/tuwunel?style=flat-square&label=Last+Commit&color=blue)](https://github.com/daemonless/tuwunel/commits)
+[![OCI Pulls](https://img.shields.io/docker/pulls/daemonless/tuwunel?style=flat-square&label=OCI+Pulls&color=blue)](https://hub.docker.com/r/daemonless/tuwunel)
 
 High-performance Matrix homeserver written in Rust with embedded RocksDB storage, built from upstream source for FreeBSD.
 
 | | |
 |---|---|
 | **Port** | 8008 |
-| **Registry** | `ghcr.io/joh-ku/daemonless-tuwunel` |
+| **Registry** | `ghcr.io/daemonless/tuwunel` |
 | **Source** | [https://github.com/matrix-construct/tuwunel](https://github.com/matrix-construct/tuwunel) |
 
 ## Version Tags
@@ -32,18 +32,19 @@ Before deploying, ensure your host environment is ready. See the [Quick Start Gu
 
 ```yaml
 services:
-  daemonless-tuwunel:
-    image: "ghcr.io/joh-ku/daemonless-tuwunel:latest"
-    container_name: daemonless-tuwunel
+  tuwunel:
+    image: "ghcr.io/daemonless/tuwunel:latest"
+    container_name: tuwunel
     environment:
       - PUID=1000
       - PGID=1000
       - TZ=UTC
-      - TUWUNEL_SERVER_NAME=matrix.example.org  # Homeserver server name (e.g. matrix.example.org)
+      - TUWUNEL_SERVER_NAME=  # Matrix server name, e.g. example.org. Cannot be changed after first start.
       - TUWUNEL_ALLOW_REGISTRATION=false  # Allow public user registration (true or false)
+      # - TUWUNEL_LOG=  # Log filter (tracing directives, e.g. info or warn,rocksdb=warn). Default: info
     volumes:
-      - "/containers/daemonless-tuwunel:/config"
-      - "/containers/daemonless-tuwunel/data:/data"
+      - "/containers/tuwunel:/config"
+      - "/containers/tuwunel/data:/data"
     ports:
       - "8008:8008"
     # always (not unless-stopped) so FreeBSD's podman rc.d auto-starts it at boot
@@ -58,11 +59,11 @@ Save as `compose.yaml`, then run `podman-compose up -d`.
 ```
 # .env
 
-DIRECTOR_PROJECT=daemonless-tuwunel
+DIRECTOR_PROJECT=tuwunel
 PUID=1000
 PGID=1000
 TZ=UTC
-TUWUNEL_SERVER_NAME=matrix.example.org
+TUWUNEL_SERVER_NAME=
 TUWUNEL_ALLOW_REGISTRATION=false
 ```
 
@@ -89,13 +90,13 @@ services:
         - TUWUNEL_SERVER_NAME: !ENV '${TUWUNEL_SERVER_NAME}'
         - TUWUNEL_ALLOW_REGISTRATION: !ENV '${TUWUNEL_ALLOW_REGISTRATION}'
     volumes:
-      - daemonless-tuwunel: /config
-      - daemonless-tuwunel_data: /data
+      - tuwunel: /config
+      - tuwunel_data: /data
 volumes:
-  daemonless-tuwunel:
-    device: '/containers/daemonless-tuwunel'
-  daemonless-tuwunel_data:
-    device: '/containers/daemonless-tuwunel/data'
+  tuwunel:
+    device: '/containers/tuwunel'
+  tuwunel_data:
+    device: '/containers/tuwunel/data'
 ```
 
 **Makejail**:
@@ -107,7 +108,7 @@ ARG tag=latest
 
 OPTION container=boot
 OPTION overwrite=force
-OPTION from=ghcr.io/joh-ku/daemonless-tuwunel:${tag}
+OPTION from=ghcr.io/daemonless/tuwunel:${tag}
 ```
 
 Save the files above, then run `appjail-director up`.
@@ -125,20 +126,20 @@ Save the files above, then run `appjail-director up`.
 
 ```yaml
 services:
-  daemonless-tuwunel:
-    name: daemonless-tuwunel
-    image: "ghcr.io/joh-ku/daemonless-tuwunel:latest"
+  tuwunel:
+    name: tuwunel
+    image: "ghcr.io/daemonless/tuwunel:latest"
     network:
       - mode: host
     environment:
       - PUID=1000
       - PGID=1000
       - TZ=UTC
-      - TUWUNEL_SERVER_NAME=matrix.example.org
+      - TUWUNEL_SERVER_NAME=
       - TUWUNEL_ALLOW_REGISTRATION=false
     volumes:
-      - "/containers/daemonless-tuwunel:/config"
-      - "/containers/daemonless-tuwunel/data:/data"
+      - "/containers/tuwunel:/config"
+      - "/containers/tuwunel/data:/data"
 ```
 
 Save as `bastille-compose.yml`, then run `bastille up`.
@@ -153,8 +154,9 @@ Open `http://<server>:8008` from another machine (the server's own browser can't
 | `PUID` | `1000` |  |
 | `PGID` | `1000` |  |
 | `TZ` | `UTC` |  |
-| `TUWUNEL_SERVER_NAME` | `matrix.example.org` | Homeserver server name (e.g. matrix.example.org) |
+| `TUWUNEL_SERVER_NAME` | `` | Matrix server name, e.g. example.org. Cannot be changed after first start. |
 | `TUWUNEL_ALLOW_REGISTRATION` | `false` | Allow public user registration (true or false) |
+| `TUWUNEL_LOG` | `` | Log filter (tracing directives, e.g. info or warn,rocksdb=warn). Default: info |
 
 ### Volumes
 
@@ -172,3 +174,7 @@ Open `http://<server>:8008` from another machine (the server's own browser can't
 **Architectures:** amd64
 **User:** `bsd` (UID/GID via PUID/PGID, defaults to 1000:1000)
 **Base:** FreeBSD 15.1
+
+---
+
+Need help? Join our [Discord](https://discord.gg/Kb9tkhecZT) community.
