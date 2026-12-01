@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-29T14:18:47Z",
+  "generated": "2026-12-01T10:37:38Z",
   "image": "tuwunel",
   "tags": {
     "latest": {
@@ -315,9 +315,9 @@
       }
     },
     "pkg-latest": {
-      "app_version": "2.0.0",
+      "app_version": "2.1.0",
       "arch": "amd64",
-      "generated": "2026-11-29T13:16:21Z",
+      "generated": "2026-12-01T10:37:08Z",
       "packages": {
         "dotnet": [],
         "freebsd": [
@@ -568,6 +568,13 @@
           },
           {
             "licenses": [
+              "BSD2CLAUSE"
+            ],
+            "name": "dsu",
+            "version": "0.1.1"
+          },
+          {
+            "licenses": [
               "MIT"
             ],
             "name": "jq",
@@ -579,7 +586,7 @@
               "GPLv2"
             ],
             "name": "liblz4",
-            "version": "1.11.1,1"
+            "version": "1.11.1_1,1"
           },
           {
             "licenses": [
@@ -593,14 +600,21 @@
               "BSD2CLAUSE"
             ],
             "name": "pkg",
-            "version": "2.9.3"
+            "version": "2.9.4"
+          },
+          {
+            "licenses": [
+              "BSD2CLAUSE"
+            ],
+            "name": "pkg-slim",
+            "version": "0.1.3"
           },
           {
             "licenses": [
               "APACHE20"
             ],
             "name": "tuwunel",
-            "version": "2.0.0"
+            "version": "2.1.0"
           },
           {
             "licenses": [
@@ -608,7 +622,7 @@
               "BSD3CLAUSE"
             ],
             "name": "zstd",
-            "version": "1.5.7_2"
+            "version": "1.5.7_3"
           }
         ],
         "go": [],
@@ -622,7 +636,7 @@
       "source": "pkg",
       "summary": {
         "dotnet": 0,
-        "freebsd": 41,
+        "freebsd": 43,
         "go": 0,
         "java": 0,
         "node": 0,
@@ -630,7 +644,7 @@
         "python": 0,
         "ruby": 0,
         "rust": 0,
-        "total": 41
+        "total": 43
       }
     }
   }
