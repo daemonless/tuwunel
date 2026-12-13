@@ -17,13 +17,8 @@ High-performance Matrix homeserver written in Rust with embedded RocksDB storage
 | **Registry** | `ghcr.io/daemonless/tuwunel` |
 | **Source** | [https://github.com/matrix-construct/tuwunel](https://github.com/matrix-construct/tuwunel) |
 
-## Version Tags
-| Tag | Description | Best For |
-| :--- | :--- | :--- |
-| `latest` | **Upstream Binary**. Built from official release. | Most users — recommended. |
-| `pkg-latest` | **FreeBSD Latest**. Rolling package updates. | Staying current. |
-
 ## Prerequisites
+
 Before deploying, ensure your host environment is ready. See the [Quick Start Guide](https://daemonless.io/guides/quick-start) for host setup instructions.
 
 ## Deployment
@@ -119,6 +114,14 @@ Save the files above, then run `appjail-director up`.
 >
 > To avoid exposing ports, just remove the `expose` option in your `appjail-director.yml` or from your command-line arguments.
 
+### Fjord
+
+Install and manage **Tuwunel** on FreeBSD with [fjord](https://fjord.daemonless.io):
+
+```bash
+fjord install tuwunel
+```
+
 ### Bastille
 
 > [!WARNING]
@@ -170,6 +173,12 @@ Open `http://<server>:8008` from another machine (the server's own browser can't
 | Port | Protocol | Description |
 |------|----------|-------------|
 | `8008` | TCP |  |
+
+## Version Tags
+| Tag | Description | Best For |
+| :--- | :--- | :--- |
+| `latest` | **Upstream Binary**. Built from official release. | Most users — recommended. |
+| `pkg-latest` | **FreeBSD Latest**. Rolling package updates. | Staying current. |
 
 **Architectures:** amd64
 **User:** `bsd` (UID/GID via PUID/PGID, defaults to 1000:1000)
