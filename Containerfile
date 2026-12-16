@@ -22,9 +22,7 @@ RUN pkg update && \
     pkg clean -ay && \
     rm -rf /var/cache/pkg/* /var/db/pkg/repos/*
 
-COPY patches/ /patches/
-
-# Fetch upstream source and apply local patches (same as the net-im/tuwunel port)
+# Fetch upstream source
 RUN if [ -z "${APP_VERSION}" ]; then \
     APP_VERSION=$(fetch -qo - "https://api.github.com/repos/matrix-construct/tuwunel/releases/latest" | \
     sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p'); \
@@ -33,8 +31,7 @@ RUN if [ -z "${APP_VERSION}" ]; then \
     echo "${APP_VERSION#v}" > /tmp/version && \
     mkdir -p /src && \
     fetch -qo - "https://github.com/matrix-construct/tuwunel/archive/refs/tags/${APP_VERSION}.tar.gz" | \
-    tar -C /src -xzf - --strip-components 1 && \
-    for p in /patches/patch-*; do patch -s -d /src -p0 -i "${p}" || exit 1; done
+    tar -C /src -xzf - --strip-components 1
 
 WORKDIR /src
 ENV CARGO_INCREMENTAL=0 \
