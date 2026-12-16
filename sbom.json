@@ -1,11 +1,11 @@
 {
-  "generated": "2026-12-15T15:34:07Z",
+  "generated": "2026-12-16T13:55:33Z",
   "image": "tuwunel",
   "tags": {
     "latest": {
-      "app_version": "2.1.0",
+      "app_version": "2.1.1",
       "arch": "amd64",
-      "generated": "2026-12-13T20:51:18Z",
+      "generated": "2026-12-16T13:54:55Z",
       "packages": {
         "dotnet": [],
         "freebsd": [
@@ -331,7 +331,7 @@
     "pkg-latest": {
       "app_version": "2.1.0",
       "arch": "amd64",
-      "generated": "2026-12-15T15:33:28Z",
+      "generated": "2026-12-16T13:21:18Z",
       "packages": {
         "dotnet": [],
         "freebsd": [
