@@ -7,7 +7,7 @@ x-daemonless:
   icon: ":matrix:"
   user: "bsd"
   upstream_url: "https://github.com/matrix-construct/tuwunel"
-  project_url: "https://tuwunel.chat/"
+  web_url: "https://tuwunel.chat/"
   source_url: "https://github.com/matrix-construct/tuwunel"
   docs:
     env:
