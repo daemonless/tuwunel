@@ -50,7 +50,7 @@ RUN FEATURES=$(sed -n '/^default = \[/,/^\]/p' src/main/Cargo.toml | \
     rm -rf /src/target /root/.cargo
 
 # ---------------------------------------------------------------------------
-# Runtime: minimal base-exec with only ca_root_nss and zstd
+# Runtime: plain base-exec, which already provides the CA certificates
 # ---------------------------------------------------------------------------
 FROM ghcr.io/daemonless/base-exec:${BASE_VERSION}
 
@@ -58,7 +58,7 @@ ARG FREEBSD_ARCH=amd64
 ARG APP_VERSION
 ARG UPSTREAM_URL
 ARG UPSTREAM_JQ
-ARG PACKAGES="ca_root_nss zstd"
+ARG PACKAGES=""
 ARG HEALTHCHECK_ENDPOINT="http://127.0.0.1:8008/_matrix/client/versions"
 
 ENV HEALTHCHECK_URL="${HEALTHCHECK_ENDPOINT}"
@@ -84,11 +84,6 @@ io.daemonless.arch="${FREEBSD_ARCH}" \
     io.daemonless.upstream-jq="${UPSTREAM_JQ}" \
     io.daemonless.healthcheck-url="${HEALTHCHECK_ENDPOINT}" \
     io.daemonless.packages="${PACKAGES}"
-
-RUN pkg update && \
-    pkg install -y ${PACKAGES} && \
-    pkg clean -ay && \
-    rm -rf /var/cache/pkg/* /var/db/pkg/repos/*
 
 RUN mkdir -p /app /config /data && \
     chown -R bsd:bsd /app /config /data && \
