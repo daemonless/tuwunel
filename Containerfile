@@ -41,15 +41,22 @@ ENV CARGO_INCREMENTAL=0 \
     CARGO_PROFILE_RELEASE_SPLIT_DEBUGINFO=off \
     CARGO_PROFILE_RELEASE_STRIP=symbols
 
-# Exclude Linux-only default features (io_uring, systemd)
-RUN cargo build --release --locked --no-default-features \
-    --features "brotli_compression,element_hacks,gzip_compression,jemalloc,media_thumbnail,release_max_log_level,url_preview,zstd_compression" && \
+# Build with upstream's default features, minus the Linux-only ones (io_uring, systemd).
+# The list is read from the release being built: upstream moves functionality behind
+# new default features, and a fixed list would silently drop it.
+RUN FEATURES=$(sed -n '/^default = \[/,/^\]/p' src/main/Cargo.toml | \
+    sed -n 's/^[[:space:]]*"\([a-z0-9_]*\)",*$/\1/p' | \
+    grep -vxE 'io_uring|systemd' | paste -sd, -) && \
+    test -n "${FEATURES}" && \
+    echo "Features: ${FEATURES}" && \
+    cargo build --release --locked -p tuwunel --no-default-features \
+    --features "${FEATURES}" && \
     install -m 0755 /src/target/release/tuwunel /usr/local/bin/tuwunel && \
     /usr/local/bin/tuwunel --version && \
     rm -rf /src/target /root/.cargo
 
 # ---------------------------------------------------------------------------
-# Runtime: minimal base-exec with only ca_root_nss and zstd
+# Runtime: plain base-exec, which already provides the CA certificates
 # ---------------------------------------------------------------------------
 FROM ghcr.io/daemonless/base-exec:${BASE_VERSION}
 
@@ -57,7 +64,7 @@ ARG FREEBSD_ARCH=amd64
 ARG APP_VERSION
 ARG UPSTREAM_URL
 ARG UPSTREAM_JQ
-ARG PACKAGES="ca_root_nss zstd"
+ARG PACKAGES=""
 ARG HEALTHCHECK_ENDPOINT="http://127.0.0.1:8008/_matrix/client/versions"
 
 ENV HEALTHCHECK_URL="${HEALTHCHECK_ENDPOINT}"
@@ -65,7 +72,7 @@ ENV HEALTHCHECK_URL="${HEALTHCHECK_ENDPOINT}"
 LABEL org.opencontainers.image.title="Tuwunel" \
     org.opencontainers.image.description="High-performance Matrix homeserver written in Rust with embedded RocksDB storage, built from upstream source for FreeBSD." \
     org.opencontainers.image.source="https://github.com/daemonless/tuwunel" \
-    org.opencontainers.image.url="" \
+    org.opencontainers.image.url="https://tuwunel.chat/" \
     org.opencontainers.image.documentation="https://matrix-construct.github.io/tuwunel/" \
     org.opencontainers.image.licenses="Apache-2.0" \
     org.opencontainers.image.vendor="daemonless" \
@@ -79,11 +86,6 @@ io.daemonless.arch="${FREEBSD_ARCH}" \
     io.daemonless.upstream-jq="${UPSTREAM_JQ}" \
     io.daemonless.healthcheck-url="${HEALTHCHECK_ENDPOINT}" \
     io.daemonless.packages="${PACKAGES}"
-
-RUN pkg update && \
-    pkg install -y ${PACKAGES} && \
-    pkg clean -ay && \
-    rm -rf /var/cache/pkg/* /var/db/pkg/repos/*
 
 RUN mkdir -p /app /config /data && \
     chown -R bsd:bsd /app /config /data && \
