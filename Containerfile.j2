@@ -35,9 +35,16 @@ ENV CARGO_INCREMENTAL=0 \
     CARGO_PROFILE_RELEASE_SPLIT_DEBUGINFO=off \
     CARGO_PROFILE_RELEASE_STRIP=symbols
 
-# Exclude Linux-only default features (io_uring, systemd)
-RUN cargo build --release --locked --no-default-features \
-    --features "brotli_compression,element_hacks,gzip_compression,jemalloc,media_thumbnail,release_max_log_level,url_preview,zstd_compression" && \
+# Build with upstream's default features, minus the Linux-only ones (io_uring, systemd).
+# The list is read from the release being built: upstream moves functionality behind
+# new default features, and a fixed list would silently drop it.
+RUN FEATURES=$(sed -n '/^default = \[/,/^\]/p' src/main/Cargo.toml | \
+    sed -n 's/^[[:space:]]*"\([a-z0-9_]*\)",*$/\1/p' | \
+    grep -vxE 'io_uring|systemd' | paste -sd, -) && \
+    test -n "${FEATURES}" && \
+    echo "Features: ${FEATURES}" && \
+    cargo build --release --locked -p tuwunel --no-default-features \
+    --features "${FEATURES}" && \
     install -m 0755 /src/target/release/tuwunel /usr/local/bin/tuwunel && \
     /usr/local/bin/tuwunel --version && \
     rm -rf /src/target /root/.cargo
