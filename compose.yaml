@@ -2,7 +2,7 @@ name: tuwunel
 
 x-daemonless:
   title: "Tuwunel"
-  category: "Infrastructure"
+  category: "Automation & Comms"
   description: "High-performance Matrix homeserver written in Rust with embedded RocksDB storage, built from upstream source for FreeBSD."
   icon: ":matrix:"
   user: "bsd"
