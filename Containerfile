@@ -4,7 +4,7 @@
 # Source: Containerfile.j2
 # --------------------------------------------------------------------------
 
-ARG BASE_VERSION=15.1
+ARG BASE_VERSION=15
 ARG APP_VERSION=""
 ARG UPSTREAM_URL="https://api.github.com/repos/matrix-construct/tuwunel/releases/latest"
 ARG UPSTREAM_JQ=".tag_name"
@@ -12,7 +12,7 @@ ARG UPSTREAM_JQ=".tag_name"
 # ---------------------------------------------------------------------------
 # Builder: compile Tuwunel from upstream source
 # ---------------------------------------------------------------------------
-ARG BUILDER_BASE_VERSION=15.1-latest
+ARG BUILDER_BASE_VERSION=15-latest
 FROM ghcr.io/daemonless/base-exec:${BUILDER_BASE_VERSION} AS builder
 
 ARG APP_VERSION
@@ -23,9 +23,9 @@ RUN pkg update && \
     rm -rf /var/cache/pkg/* /var/db/pkg/repos/*
 
 # Fetch upstream source
-RUN if [ -z "${APP_VERSION}" ]; then \
-    APP_VERSION=$(fetch -qo - "https://api.github.com/repos/matrix-construct/tuwunel/releases/latest" | \
-    sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p'); \
+RUN --mount=type=secret,id=github_token \
+    if [ -z "${APP_VERSION}" ]; then \
+    APP_VERSION=$(daemonless fetch --jq '.tag_name' "https://api.github.com/repos/matrix-construct/tuwunel/releases/latest"); \
     fi && \
     test -n "${APP_VERSION}" && \
     echo "${APP_VERSION#v}" > /tmp/version && \
@@ -77,7 +77,7 @@ LABEL org.opencontainers.image.title="Tuwunel" \
     org.opencontainers.image.licenses="Apache-2.0" \
     org.opencontainers.image.vendor="daemonless" \
     org.opencontainers.image.authors="daemonless" \
-    io.daemonless.category="Infrastructure" \
+    io.daemonless.category="Automation & Comms" \
 io.daemonless.port="8008" \
 io.daemonless.volumes="/config,/data" \
 io.daemonless.arch="${FREEBSD_ARCH}" \
